@@ -82,6 +82,7 @@ SELECT
     clc_33_espaces_ouverts_ha,
     clc_4_zones_humides_ha,
     clc_5_surfaces_eau_ha,
+    clc_eaux_continentales_ha,
     (
         clc_1_artificialise_ha +
         clc_2_agricole_ha +

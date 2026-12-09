@@ -40,8 +40,6 @@ models:
         tests:
           - not_null
 
-
-
   - name: dim_dates
     columns:
       - name: date_heure
@@ -52,9 +50,9 @@ models:
         description: "Jour de la semaine ISO (INT64 : 1 = Lundi à 7 = Dimanche)."
         tests:
           - accepted_values:
-              quote: false
               arguments:
                 values: [1, 2, 3, 4, 5, 6, 7]
+                quote: false
       - name: saison
         description: "Saison calendaire."
         tests:
@@ -131,18 +129,18 @@ models:
         description: "Niveau de danger Météo Forêt prévu pour le jour même (1 à 4, NULL hors été 2024-2025)."
         tests:
           - accepted_values:
-              quote: false
               arguments:
                 values: [1, 2, 3, 4]
+                quote: false
               config:
                 where: "niveau_j_plus_1 IS NOT NULL"
       - name: niveau_j_plus_2
         description: "Niveau de danger Météo Forêt prévu à J+1 (1 à 4, NULL hors été 2024-2025)."
         tests:
           - accepted_values:
-              quote: false
               arguments:
                 values: [1, 2, 3, 4]
+                quote: false
               config:
                 where: "niveau_j_plus_2 IS NOT NULL"
 

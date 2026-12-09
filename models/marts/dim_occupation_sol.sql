@@ -10,6 +10,7 @@ SELECT
     clc_33_espaces_ouverts_ha,
     clc_4_zones_humides_ha,
     clc_5_surfaces_eau_ha,
+    clc_eaux_continentales_ha,
     superficie_terrestre_ha,
     clc_323_maquis_ha,
     clc_334_zones_incendiees_ha
