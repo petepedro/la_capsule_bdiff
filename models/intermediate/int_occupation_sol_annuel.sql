@@ -67,6 +67,12 @@ SELECT
         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
     ) AS clc_5_surfaces_eau_ha,
 
+    LAST_VALUE(c.clc_eaux_continentales_ha IGNORE NULLS) OVER (
+        PARTITION BY g.code_insee
+        ORDER BY g.annee ASC
+        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+    ) AS clc_eaux_continentales_ha,
+
     LAST_VALUE(c.superficie_terrestre_ha IGNORE NULLS) OVER (
         PARTITION BY g.code_insee
         ORDER BY g.annee ASC
