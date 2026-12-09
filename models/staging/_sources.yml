@@ -1,0 +1,71 @@
+version: 2
+
+sources:
+  - name: incendies_corse_raw
+    database: la-capsule-projet-final
+    schema: incendies_corse
+    tables:
+      - name: bdiff_raw
+
+      - name: communes_raw
+        columns:
+          - name: code_insee
+            tests:
+              - unique
+              - not_null
+
+      - name: corine
+        tests:
+          - dbt_utils.unique_combination_of_columns:
+              arguments:
+                combination_of_columns:
+                  - NUM_COM
+                  - base
+        columns:
+          - name: NUM_COM
+            tests:
+              - not_null
+
+      - name: dates_raw
+        columns:
+          - name: date_heure
+            tests:
+              - unique
+              - not_null
+
+      - name: meteo_foret_raw
+        tests:
+          - dbt_utils.unique_combination_of_columns:
+              arguments:
+                combination_of_columns:
+                  - date
+                  - num_dep
+        columns:
+          - name: date
+            tests:
+              - not_null
+          - name: num_dep
+            tests:
+              - not_null
+
+      - name: meteo_communes_1973_2025
+        tests:
+          - dbt_utils.unique_combination_of_columns:
+              arguments:
+                combination_of_columns:
+                  - code_insee
+                  - date
+        columns:
+          - name: code_insee
+            tests:
+              - not_null
+          - name: date
+            tests:
+              - not_null
+
+      - name: recensement_pop_raw
+        columns:
+          - name: code_insee
+            tests:
+              - unique
+              - not_null
