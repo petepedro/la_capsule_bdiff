@@ -61,6 +61,7 @@ models:
                 values: ['hiver', 'printemps', 'été', 'automne']
 
   - name: dim_pop_densite
+    description: "Population communale, densité (hab/km²) et classes démographiques annuelles de 1968 à 2025 (propagation inter-censitaire)."
     tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -69,10 +70,12 @@ models:
               - annee
     columns:
       - name: id_pop_densite
+        description: "Clé primaire substitution sur (code_insee, annee)."
         tests:
           - unique
           - not_null
       - name: code_insee
+        description: "Clé étrangère vers dim_communes."
         tests:
           - not_null
           - relationships:
@@ -80,11 +83,37 @@ models:
                 to: ref('dim_communes')
                 field: code_insee
       - name: population
+        description: "Population municipale propagée en nombre d'habitants."
         tests:
           - not_null
       - name: densite_hab_km2
+        description: "Densité de population en habitants par km²."
         tests:
           - not_null
+      - name: classe_population
+        description: "Tranche de tailles démographiques de la commune."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - '1 - Très petite (< 200 hab.)'
+                  - '2 - Petite (200 à 999 hab.)'
+                  - '3 - Moyenne (1 000 à 4 999 hab.)'
+                  - '4 - Grande (>= 5 000 hab.)'
+                  - 'Non renseignée'
+      - name: classe_densite
+        description: "Tranche de densités de population de la commune (hab/km²)."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - '1 - Très peu dense (< 15 hab/km²)'
+                  - '2 - Peu dense (15 à 49 hab/km²)'
+                  - '3 - Moyennement dense (50 à 149 hab/km²)'
+                  - '4 - Dense (>= 150 hab/km²)'
+                  - 'Non renseignée'
 
   - name: dim_occupation_sol
     tests:

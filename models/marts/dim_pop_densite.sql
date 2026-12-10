@@ -4,5 +4,7 @@ SELECT
     annee,
     population,
     surface_ha,
-    densite_hab_km2
+    densite_hab_km2,
+    classe_population,
+    classe_densite
 FROM {{ ref('int_pop_densite_annuel') }}
