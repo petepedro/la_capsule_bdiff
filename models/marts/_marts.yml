@@ -1,4 +1,4 @@
-## automatiser les contrôles d'unicité, de non-nullité, d'intégrité référentielle (relationships)
+## Automatiser les contrôles d'unicité, de non-nullité, d'intégrité référentielle (relationships)
 ## et de domaines de valeurs (accepted_values)
 
 version: 2
@@ -52,7 +52,6 @@ models:
           - accepted_values:
               arguments:
                 values: [1, 2, 3, 4, 5, 6, 7]
-                quote: false
       - name: saison
         description: "Saison calendaire."
         tests:
@@ -160,7 +159,6 @@ models:
           - accepted_values:
               arguments:
                 values: [1, 2, 3, 4]
-                quote: false
               config:
                 where: "niveau_j_plus_1 IS NOT NULL"
       - name: niveau_j_plus_2
@@ -169,7 +167,6 @@ models:
           - accepted_values:
               arguments:
                 values: [1, 2, 3, 4]
-                quote: false
               config:
                 where: "niveau_j_plus_2 IS NOT NULL"
 
@@ -235,3 +232,162 @@ models:
                 field: id_occupation_sol
               config:
                 where: "id_occupation_sol IS NOT NULL"
+
+  - name: mart_ml_incendies
+    description: "Table dénormalisée pour le Machine Learning (prédiction des grands feux >= 10 ha en Corse, 1973-2025)."
+    columns:
+      - name: id_incendie
+        description: "Identifiant unique de l'incendie."
+        tests:
+          - unique
+          - not_null
+
+      - name: cible_grand_feu
+        description: "Variable cible binaire (1 si surface >= 10 ha, 0 sinon)."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+
+      - name: categorie_feu_binaire
+        description: "Libellé binaire de la cible."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Petit feu (< 10 ha)', 'Grand feu (>= 10 ha)']
+
+      - name: heure_depart_feu
+        description: "Heure de déclenchement du feu (0 à 23)."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+                quote: false
+
+      - name: tranche_horaire_feu
+        description: "Période de la journée au départ du feu."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['nuit', 'matin', 'apres_midi', 'soiree']
+
+      - name: code_insee
+        tests:
+          - not_null
+
+      - name: surface_commune_ha
+        description: "Superficie officielle de la commune (dénominateur du calcul pct_clc_*)."
+        tests:
+          - not_null
+
+      - name: nb_feux_5ans_avant
+        tests:
+          - not_null
+
+      - name: surface_brulee_5ans_avant
+        tests:
+          - not_null
+
+      - name: categorie_maquis_arbustif
+        description: "Classe de proportion de maquis/végétation arbustive (clc_32) dans la commune."
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['1 - Petite (< 20%)', '2 - Moyenne (20-50%)', '3 - Grande (>= 50%)']
+              config:
+                where: "categorie_maquis_arbustif IS NOT NULL"
+
+      - name: categorie_maquis
+        description: "Classe de proportion de maquis sclérophylle (clc_323) dans la commune."
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['1 - Petite (< 20%)', '2 - Moyenne (20-50%)', '3 - Grande (>= 50%)']
+              config:
+                where: "categorie_maquis IS NOT NULL"
+
+      - name: categorie_forets
+        description: "Classe de proportion de forêt (clc_31) dans la commune."
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['1 - Petite (< 20%)', '2 - Moyenne (20-50%)', '3 - Grande (>= 50%)']
+              config:
+                where: "categorie_forets IS NOT NULL"
+
+      - name: occupation_dominante
+        description: "Type d'occupation du sol majoritaire sur la commune."
+        tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - '323_Maquis'
+                  - '31_Forêts'
+                  - '2_Zones agricoles'
+                  - '33_Espaces_ouverts'
+                  - '4_Zones humides'
+                  - '1_Zones urbaines et artificialisées'
+              config:
+                where: "occupation_dominante IS NOT NULL"
+
+      - name: is_temperature_plus_30
+        description: "Indicateur binaire météo (1 si température max >= 30°C, 0 sinon)."
+        tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+              config:
+                where: "is_temperature_plus_30 IS NOT NULL"
+
+      - name: categorie_temp_plus_30_binaire
+        description: "Catégorie binaire associée à la température maximale (>= 30°C vs < 30°C)."
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Grande chaleur (>= 30°)', 'Moins chaud (< 30°)']
+              config:
+                where: "categorie_temp_plus_30_binaire IS NOT NULL"
+
+      - name: is_vent_plus_30
+        description: "Indicateur binaire météo (1 si vent moyen >= 30 km/h, 0 sinon)."
+        tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+              config:
+                where: "is_vent_plus_30 IS NOT NULL"
+
+      - name: categorie_vent_plus_30_binaire
+        description: "Catégorie binaire associée au vent moyen (>= 30 km/h vs < 30 km/h)."
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Vent fort (>= 30 km/h)', 'Vent modéré (< 30 km/h)']
+              config:
+                where: "categorie_vent_plus_30_binaire IS NOT NULL"
+
+      - name: is_humidite_moins_30
+        description: "Indicateur binaire météo (1 si humidité max < 30%, 0 sinon)."
+        tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false
+              config:
+                where: "is_humidite_moins_30 IS NOT NULL"
+
+      - name: categorie_humidite_moins_30_binaire
+        description: "Catégorie binaire associée à l'humidité maximale (>= 30% vs < 30%)."
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Forte humidité (>= 30%)', 'Faible humidité (< 30%)']
+              config:
+                where: "categorie_humidite_moins_30_binaire IS NOT NULL"
