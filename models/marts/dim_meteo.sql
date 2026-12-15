@@ -3,6 +3,27 @@
     cluster_by=['code_insee', 'date']
 ) }}
 
+WITH meteo_flags AS (
+    SELECT
+        *,
+        CASE
+            WHEN temperature_max_c IS NULL THEN NULL
+            WHEN temperature_max_c >= 30 THEN 1
+            ELSE 0
+        END AS is_temp_30,
+        CASE
+            WHEN vent_moyen_ms IS NULL THEN NULL
+            WHEN (vent_moyen_ms * 3.6) >= 30 THEN 1
+            ELSE 0
+        END AS is_vent_30,
+        CASE
+            WHEN humidite_min_pct IS NULL THEN NULL
+            WHEN humidite_min_pct < 30 THEN 1
+            ELSE 0
+        END AS is_hum_30
+    FROM {{ ref('int_meteo_enrichie') }}
+)
+
 SELECT
     {{ dbt_utils.generate_surrogate_key(['code_insee', 'date']) }} AS id_meteo,
     code_insee,
@@ -31,6 +52,16 @@ SELECT
     occurrence_gelee,
     occurrence_fumee,
     occurrence_eclair,
+
+    -- calcul du cumul de pluie sur les 30 derniers jours
+    pluie_cumul_30j,
+    CASE
+        WHEN pluie_cumul_30j IS NULL THEN '5 - Non renseigné'
+        WHEN pluie_cumul_30j < 5 THEN '1 - Très sec (< 5 mm)'
+        WHEN pluie_cumul_30j < 20 THEN '2 - Sec (5 à 19,9 mm)'
+        WHEN pluie_cumul_30j < 50 THEN '3 - Modéré (20 à 49,9 mm)'
+        ELSE '4 - Humide (>= 50 mm)'
+    END AS tranche_pluie_30j,
 
     -- 22 distances station-commune (km)
     dist_km_precipitations,
@@ -62,4 +93,20 @@ SELECT
     niveau_risque_veille,
     niveau_risque_avant_veille
 
-FROM {{ ref('int_meteo_enrichie') }}
+    -- Catégories "30-30-30"
+    is_temp_30,
+    is_vent_30,
+    is_hum_30,
+    (is_temp_30 + is_vent_30 + is_hum_30) AS nb_criteres_30,
+    CASE
+        WHEN is_temp_30 IS NULL OR is_vent_30 IS NULL OR is_hum_30 IS NULL THEN '8 - Non renseigné'
+        WHEN is_temp_30 = 0 AND is_vent_30 = 0 AND is_hum_30 = 0 THEN '0 - Aucun seuil (Réf.)'
+        WHEN is_temp_30 = 1 AND is_vent_30 = 0 AND is_hum_30 = 0 THEN '1 - Chaud (>= 30°C)'
+        WHEN is_temp_30 = 0 AND is_vent_30 = 1 AND is_hum_30 = 0 THEN '2 - Venteux (>= 30 km/h)'
+        WHEN is_temp_30 = 0 AND is_vent_30 = 0 AND is_hum_30 = 1 THEN '3 - Sec (< 30%)'
+        WHEN is_temp_30 = 1 AND is_vent_30 = 1 AND is_hum_30 = 0 THEN '4 - Chaud + Venteux'
+        WHEN is_temp_30 = 1 AND is_vent_30 = 0 AND is_hum_30 = 1 THEN '5 - Chaud + Sec'
+        WHEN is_temp_30 = 0 AND is_vent_30 = 1 AND is_hum_30 = 1 THEN '6 - Venteux + Sec'
+        ELSE '7 - Chaud + Venteux + Sec'
+    END AS combinaison_30_30_30
+FROM meteo_flags
