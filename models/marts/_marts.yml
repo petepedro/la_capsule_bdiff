@@ -90,7 +90,7 @@ models:
         tests:
           - not_null
       - name: classe_population
-        description: "Tranche de tailles démographiques de la commune."
+        description: "Tranches de tailles démographiques de la commune."
         tests:
           - not_null
           - accepted_values:
@@ -102,7 +102,7 @@ models:
                   - '4 - Grande (>= 5 000 hab.)'
                   - 'Non renseignée'
       - name: classe_densite
-        description: "Tranche de densités de population de la commune (hab/km²)."
+        description: "Tranches de densités de population de la commune (hab/km²)."
         tests:
           - not_null
           - accepted_values:
@@ -159,6 +159,7 @@ models:
           - accepted_values:
               arguments:
                 values: [1, 2, 3, 4]
+                quote : false
               config:
                 where: "niveau_j_plus_1 IS NOT NULL"
       - name: niveau_j_plus_2
@@ -167,8 +168,37 @@ models:
           - accepted_values:
               arguments:
                 values: [1, 2, 3, 4]
+                quote : false
               config:
                 where: "niveau_j_plus_2 IS NOT NULL"
+      - name: tranche_pluie_30j
+        description: "Tranches du cumul de précipitations sur les 30 derniers jours."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - '1 - Très sec (< 5 mm)'
+                  - '2 - Sec (5 à 19,9 mm)'
+                  - '3 - Modéré (20 à 49,9 mm)'
+                  - '4 - Humide (>= 50 mm)'
+                  - '5 - Non renseigné'
+      - name: combinaison_30_30_30
+        description: "Combinaisons des seuils météo 30-30-30 (T >= 30°C, Vent >= 30 km/h, HR < 30%)."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - '0 - Aucun seuil (Réf.)'
+                  - '1 - Chaud (>= 30°C)'
+                  - '2 - Venteux (>= 30 km/h)'
+                  - '3 - Sec (< 30%)'
+                  - '4 - Chaud + Venteux'
+                  - '5 - Chaud + Sec'
+                  - '6 - Venteux + Sec'
+                  - '7 - Chaud + Venteux + Sec'
+                  - '8 - Non renseigné'
 
   - name: dim_causes_incendies
     columns:
@@ -269,7 +299,7 @@ models:
                 quote: false
 
       - name: tranche_horaire_feu
-        description: "Période de la journée au départ du feu."
+        description: "Périodes de la journée au départ du feu."
         tests:
           - not_null
           - accepted_values:
@@ -294,7 +324,7 @@ models:
           - not_null
 
       - name: categorie_maquis_arbustif
-        description: "Classe de proportion de maquis/végétation arbustive (clc_32) dans la commune."
+        description: "Classes de proportion de maquis/végétation arbustive (clc_32) dans la commune."
         tests:
           - accepted_values:
               arguments:
@@ -303,7 +333,7 @@ models:
                 where: "categorie_maquis_arbustif IS NOT NULL"
 
       - name: categorie_maquis
-        description: "Classe de proportion de maquis sclérophylle (clc_323) dans la commune."
+        description: "Classes de proportion de maquis sclérophylle (clc_323) dans la commune."
         tests:
           - accepted_values:
               arguments:
@@ -312,7 +342,7 @@ models:
                 where: "categorie_maquis IS NOT NULL"
 
       - name: categorie_forets
-        description: "Classe de proportion de forêt (clc_31) dans la commune."
+        description: "Classes de proportion de forêt (clc_31) dans la commune."
         tests:
           - accepted_values:
               arguments:
@@ -321,7 +351,7 @@ models:
                 where: "categorie_forets IS NOT NULL"
 
       - name: occupation_dominante
-        description: "Type d'occupation du sol majoritaire sur la commune."
+        description: "Types d'occupation du sol majoritaire sur la commune."
         tests:
           - accepted_values:
               arguments:

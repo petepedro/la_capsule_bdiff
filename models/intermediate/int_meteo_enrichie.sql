@@ -28,7 +28,15 @@ SELECT
     mf_jour.niveau_j_plus_1,
     mf_jour.niveau_j_plus_2,
     mf_veille.niveau_j_plus_1 AS niveau_risque_veille,
-    mf_avant_veille.niveau_j_plus_2 AS niveau_risque_avant_veille
+    mf_avant_veille.niveau_j_plus_2 AS niveau_risque_avant_veille,
+    ROUND(
+        SUM(mc.precipitations_mm) OVER (
+            PARTITION BY mc.code_insee
+            ORDER BY mc.date
+            ROWS BETWEEN 30 PRECEDING AND 1 PRECEDING
+        ),
+        2
+    ) AS pluie_cumul_30j
 FROM meteo_communes AS mc
 INNER JOIN communes AS c
     ON mc.code_insee = c.code_insee
