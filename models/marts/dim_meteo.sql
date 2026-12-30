@@ -91,7 +91,7 @@ SELECT
     niveau_j_plus_1,
     niveau_j_plus_2,
     niveau_risque_veille,
-    niveau_risque_avant_veille
+    niveau_risque_avant_veille,
 
     -- Catégories "30-30-30"
     is_temp_30,
